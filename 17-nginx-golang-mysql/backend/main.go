@@ -4,7 +4,6 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
-	"io/ioutil"
 	"log"
 	"net/http"
 	"os"
@@ -16,11 +15,11 @@ import (
 )
 
 func connect() (*sql.DB, error) {
-	bin, err := ioutil.ReadFile("/run/secrets/db-password")
-	if err != nil {
-		return nil, err
+	password := os.Getenv("db-password")
+	if password == "" {
+		return nil, fmt.Errorf("db-password environment variable is not set")
 	}
-	return sql.Open("mysql", fmt.Sprintf("root:%s@tcp(db:3306)/example", string(bin)))
+	return sql.Open("mysql", fmt.Sprintf("root:%s@tcp(mysql:3306)/example", password))
 }
 
 func blogHandler(w http.ResponseWriter, r *http.Request) {
