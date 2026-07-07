@@ -4,16 +4,19 @@ import mysql.connector
 
 
 class DBManager:
-    def __init__(self, database='example', host="db", user="root", password_file=None):
-        pf = open(password_file, 'r')
+    def __init__(self):
+        database = os.environ.get('MYSQL_DATABASE', 'example')
+        host = os.environ.get('MYSQL_HOST', 'db')
+        user = os.environ.get('MYSQL_USER', 'root')
+        password = os.environ.get('MYSQL_PASSWORD')
+
         self.connection = mysql.connector.connect(
             user=user, 
-            password=pf.read(),
-            host=host, # name of the mysql service as set in the docker compose file
+            password=password,
+            host=host,
             database=database,
             auth_plugin='mysql_native_password'
         )
-        pf.close()
         self.cursor = self.connection.cursor()
     
     def populate_db(self):
@@ -37,7 +40,7 @@ conn = None
 def listBlog():
     global conn
     if not conn:
-        conn = DBManager(password_file='/run/secrets/db-password')
+        conn = DBManager()
         conn.populate_db()
     rec = conn.query_titles()
 
